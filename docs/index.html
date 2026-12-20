@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>RohasX Mart — Interactive Telegram Mini App Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Khmer:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #181b22;
+      --surface-2: #222631;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #b6523f;
+      --accent-soft: rgba(182, 82, 63, 0.16);
+      --border: rgba(255, 255, 255, 0.1);
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --radius: 14px;
+    }
+    body.light {
+      --bg: #f6f4f0;
+      --surface: #ffffff;
+      --surface-2: #f1ede6;
+      --text: #18181b;
+      --muted: #6b7280;
+      --border: rgba(0, 0, 0, 0.08);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', 'Noto Sans Khmer', -apple-system, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .banner {
+      background: linear-gradient(90deg, #8e3b2b, #b6523f);
+      color: #fff;
+      padding: 8px 14px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .banner a { color: #fde68a; font-weight: 700; text-decoration: none; }
+    .app { max-width: 760px; margin: 0 auto; padding: 14px 14px 86px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: var(--accent); color: #fff;
+      display: grid; place-items: center; font-weight: 800; font-size: 18px;
+    }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 800; }
+    .brand small { color: var(--muted); font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
+    .controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .pill-btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .pill-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .mode-switch {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 4px; border-radius: 12px; margin-bottom: 14px;
+    }
+    .mode-switch button {
+      border: 0; background: transparent; color: var(--muted); padding: 9px;
+      border-radius: 9px; font-weight: 700; cursor: pointer; font-size: 13px;
+    }
+    .mode-switch button.active { background: var(--accent); color: #fff; }
+    .hero {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface));
+      border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; margin-bottom: 14px;
+    }
+    .hero h2 { margin: 0 0 4px; font-size: 18px; }
+    .hero p { margin: 0; color: var(--muted); font-size: 13px; }
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
+    .chip {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 700;
+    }
+    .b-ok { background: rgba(16,185,129,0.16); color: var(--ok); }
+    .b-warn { background: rgba(245,158,11,0.18); color: var(--warn); }
+    .b-bad { background: rgba(239,68,68,0.16); color: var(--bad); }
+    .b-info { background: var(--accent-soft); color: #f8a899; }
+    body.light .b-info { color: var(--accent); }
+    .price { font-size: 16px; font-weight: 800; }
+    .khr { font-size: 11px; color: var(--muted); }
+    .btn {
+      border: 0; background: var(--accent); color: #fff; padding: 9px 12px;
+      border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 13px;
+    }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-ghost {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      padding: 7px 10px; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 12px;
+    }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
+    .kpi .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+    .kpi .val { font-size: 20px; font-weight: 800; margin-top: 4px; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface);
+      border-top: 1px solid var(--border); display: flex; justify-content: center; gap: 6px; padding: 8px 12px;
+    }
+    .bottom-nav button {
+      flex: 1; max-width: 140px; border: 0; background: transparent; color: var(--muted);
+      padding: 7px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 12px;
+    }
+    .bottom-nav button.active { background: var(--accent-soft); color: var(--text); }
+    input, select {
+      width: 100%; padding: 9px 11px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      font-family: inherit; font-size: 13px;
+    }
+    .toast {
+      position: fixed; top: 52px; left: 50%; transform: translateX(-50%);
+      background: #111827; color: #fff; padding: 9px 16px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.35); z-index: 99;
+    }
+    .ledger-row {
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .ledger-row:last-child { border-bottom: 0; }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    <span>✨ <strong>RohasX Mart Interactive Demo</strong> — 100% browser-local simulation (no login required)</span>
+    <a href="https://github.com/Terminators-S/rohasxbot">← Back to GitHub Showcase</a>
+  </div>
+  <div id="toast" class="toast" style="display:none;"></div>
+  <div class="app" id="app"></div>
+
+  <script>
+    const RATE = 4100;
+    const I18N = {
+      en: {
+        storeMode: '🛍 Customer Storefront',
+        stockMode: '📦 Stock Control Center',
+        heroTitle: 'Every shelf, one live store.',
+        heroSub: 'Real-time medicine, grocery & electronics availability inside Telegram.',
+        all: 'All',
+        add: 'Add to Cart',
+        oos: 'Out of Stock',
+        low: 'Low Stock',
+        inStock: 'In Stock',
+        expSoon: 'Expiring Soon',
+        cart: 'Cart',
+        orders: 'Orders',
+        overview: 'Overview',
+        inventory: 'Inventory',
+        ledger: 'Ledger',
+        bot2: 'Bot 2 Builder',
+        placeOrder: 'Confirm Order & Deduct Stock',
+        stockIn: '+5 Stock In',
+        stockOut: '-1 Stock Out',
+        cancelRestore: 'Cancel & Restore Stock',
+        reset: 'Reset Demo'
+      },
+      km: {
+        storeMode: '🛍 ហាងសម្រាប់ភ្ញៀវ',
+        stockMode: '📦 គ្រប់គ្រងស្តុកផ្ទាល់',
+        heroTitle: 'គ្រប់មុខទំនិញ ក្នុងហាងឆ្លាតវៃតែមួយ',
+        heroSub: 'គ្រប់គ្រងស្តុកថ្នាំ គ្រឿងទេស និងគ្រឿងអេឡិចត្រូនិកផ្ទាល់ៗ ក្នុង Telegram។',
+        all: 'ទាំងអស់',
+        add: 'ដាក់កន្ត្រក',
+        oos: 'អស់ស្តុក',
+        low: 'ស្តុកតិច',
+        inStock: 'មានស្តុក',
+        expSoon: 'ជិតផុតកំណត់',
+        cart: 'កន្ត្រក',
+        orders: 'ការបញ្ជាទិញ',
+        overview: 'ទិដ្ឋភាពទូទៅ',
+        inventory: 'ស្តុកទំនិញ',
+        ledger: 'បញ្ជីចលនាស្តុក',
+        bot2: 'ភ្ជាប់ Bot ហាង',
+        placeOrder: 'បញ្ជាក់ការទិញ និងកាត់ស្តុក',
+        stockIn: '+5 ចូលស្តុក',
+        stockOut: '-1 ចេញស្តុក',
+        cancelRestore: 'បោះបង់ និងសងស្តុកវិញ',
+        reset: 'កំណត់សាកល្បងឡើងវិញ'
+      }
+    };
+
+    const INITIAL_PRODUCTS = [
+      { id: 1, sku: 'MED-001', cat: 'Pharmacy', name: 'Paracetamol 500mg Box', nameKm: 'ប៉ារ៉ាសេតាមុល 500mg', price: 2.50, cost: 1.40, stock: 24, reorder: 8, unit: 'box', expiryDays: 180, attrs: { Form: 'Tablet', Pack: '10x10' } },
+      { id: 2, sku: 'MED-002', cat: 'Pharmacy', name: 'Vitamin C Effervescent', nameKm: 'វីតាមីន C គ្រាប់ពុះ', price: 4.25, cost: 2.50, stock: 4, reorder: 6, unit: 'tube', expiryDays: 18, attrs: { Dosage: '1000mg', Flavor: 'Orange' } },
+      { id: 3, sku: 'GRC-101', cat: 'Grocery', name: 'Phka Rumduol Jasmine Rice 5kg', nameKm: 'អង្ករផ្ការំដួល 5kg', price: 6.50, cost: 5.10, stock: 16, reorder: 5, unit: 'bag', expiryDays: 300, attrs: { Origin: 'Battambang', Grade: 'A+' } },
+      { id: 4, sku: 'GRC-104', cat: 'Grocery', name: 'Oat Milk Barista Edition 1L', nameKm: 'ទឹកដោះគោអូត Barista 1L', price: 3.75, cost: 2.60, stock: 0, reorder: 5, unit: 'carton', expiryDays: 45, attrs: { Size: '1000ml' } },
+      { id: 5, sku: 'ELC-301', cat: 'Electronics', name: 'Anker 65W GaN Fast Charger', nameKm: 'ឆ្នាំងសាកលឿន 65W GaN', price: 29.00, cost: 21.00, stock: 9, reorder: 3, unit: 'pcs', expiryDays: null, attrs: { Ports: '2C+1A', Warranty: '12 Months' } },
+      { id: 6, sku: 'ELC-309', cat: 'Electronics', name: 'USB-C Braided Cable 2m', nameKm: 'ខ្សែសាក USB-C 2m', price: 7.50, cost: 4.00, stock: 3, reorder: 5, unit: 'pcs', expiryDays: null, attrs: { Power: '100W PD' } }
+    ];
+
+    let state = JSON.parse(localStorage.getItem('rohasx_demo_v1') || 'null') || {
+      lang: 'en',
+      light: false,
+      mode: 'store',
+      storeTab: 'catalog',
+      stockTab: 'overview',
+      cat: 'All',
+      search: '',
+      products: INITIAL_PRODUCTS,
+      cart: [],
+      orders: [],
+      movements: [
+        { id: 1, type: 'stock_in', sku: 'MED-001', name: 'Paracetamol 500mg Box', delta: +24, before: 0, after: 24, note: 'Initial shelf batch #B26-09' },
+        { id: 2, type: 'stock_in', sku: 'ELC-301', name: 'Anker 65W GaN Fast Charger', delta: +9, before: 0, after: 9, note: 'Supplier restock' }
+      ],
+      bot2: { connected: true, username: 'rohasx_mart_bot', slug: 'rohasx-mart' }
+    };
+
+    function save() { localStorage.setItem('rohasx_demo_v1', JSON.stringify(state)); }
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.style.display = 'none', 2400);
+    }
+    function fmtKhr(usd) { return Math.round(usd * RATE).toLocaleString() + ' ៛'; }
+
+    function addToCart(pid) {
+      const p = state.products.find(x => x.id === pid);
+      if (!p || p.stock <= 0) return;
+      const existing = state.cart.find(c => c.id === pid);
+      const qty = existing ? existing.qty + 1 : 1;
+      if (qty > p.stock) return toast('Only ' + p.stock + ' in stock');
+      if (existing) existing.qty = qty;
+      else state.cart.push({ id: pid, qty });
+      save(); render(); toast('Added ' + p.name);
+    }
+
+    function placeOrder() {
+      if (!state.cart.length) return;
+      const name = (document.getElementById('custName')?.value || '').trim() || 'Sokha (Telegram User)';
+      const method = document.getElementById('payMethod')?.value || 'KHQR';
+      let total = 0;
+      const items = [];
+      for (const c of state.cart) {
+        const p = state.products.find(x => x.id === c.id);
+        if (!p || p.stock < c.qty) return toast('Insufficient stock for ' + (p?.name || 'item'));
+        const before = p.stock;
+        p.stock -= c.qty;
+        total += p.price * c.qty;
+        items.push({ id: p.id, sku: p.sku, name: p.name, qty: c.qty, price: p.price });
+        state.movements.unshift({
+          id: Date.now() + p.id,
+          type: 'order',
+          sku: p.sku,
+          name: p.name,
+          delta: -c.qty,
+          before,
+          after: p.stock,
+          note: 'Checkout via ' + method
+        });
+      }
+      const orderNo = 'RX-' + String(1000 + state.orders.length + 1);
+      state.orders.unshift({ id: Date.now(), orderNo, customer: name, method, total, status: 'Confirmed', items });
+      state.cart = [];
+      state.storeTab = 'orders';
+      save(); render(); toast('Order ' + orderNo + ' confirmed & stock deducted!');
+    }
+
+    function cancelOrder(oid) {
+      const o = state.orders.find(x => x.id === oid);
+      if (!o || o.status === 'Cancelled') return;
+      o.status = 'Cancelled';
+      for (const it of o.items) {
+        const p = state.products.find(x => x.id === it.id);
+        if (p) {
+          const before = p.stock;
+          p.stock += it.qty;
+          state.movements.unshift({
+            id: Date.now() + p.id,
+            type: 'order_cancel',
+            sku: p.sku,
+            name: p.name,
+            delta: +it.qty,
+            before,
+            after: p.stock,
+            note: 'Restored from ' + o.orderNo
+          });
+        }
+      }
+      save(); render(); toast(o.orderNo + ' cancelled & stock restored');
+    }
+
+    function adjustStock(pid, delta) {
+      const p = state.products.find(x => x.id === pid);
+      if (!p) return;
+      const before = p.stock;
+      const after = Math.max(0, before + delta);
+      if (after === before) return;
+      p.stock = after;
+      state.movements.unshift({
+        id: Date.now(),
+        type: delta > 0 ? 'stock_in' : 'stock_out',
+        sku: p.sku,
+        name: p.name,
+        delta: after - before,
+        before,
+        after,
+        note: delta > 0 ? 'Quick restock' : 'Manual shelf deduction'
+      });
+      save(); render(); toast(`${p.sku}: ${before} → ${after}`);
+    }
+
+    function connectBot2() {
+      const raw = (document.getElementById('botUserInput')?.value || '').trim().replace(/^@/, '') || 'my_shop_bot';
+      state.bot2 = { connected: true, username: raw, slug: raw.replace(/_/g, '-') };
+      save(); render(); toast('Synced Storefront Bot @' + raw);
+    }
+
+    function resetDemo() {
+      localStorage.removeItem('rohasx_demo_v1');
+      location.reload();
+    }
+
+    function render() {
+      document.body.classList.toggle('light', state.light);
+      const t = I18N[state.lang];
+      const cartCount = state.cart.reduce((s, x) => s + x.qty, 0);
+      const totalUnits = state.products.reduce((s, p) => s + p.stock, 0);
+      const retailVal = state.products.reduce((s, p) => s + p.stock * p.price, 0);
+      const salesRev = state.orders.filter(o => o.status !== 'Cancelled').reduce((s, o) => s + o.total, 0);
+      const alertsCount = state.products.filter(p => p.stock <= p.reorder || (p.expiryDays !== null && p.expiryDays <= 30)).length;
+
+      let html = `
+        <div class="topbar">
+          <div class="brand">
+            <div class="logo">R</div>
+            <div>
+              <h1>RohasX Mart</h1>
+              <small>Universal Inventory & Storefront Bot</small>
+            </div>
+          </div>
+          <div class="controls">
+            <button class="pill-btn ${state.lang === 'km' ? 'active' : ''}" onclick="state.lang = state.lang==='en'?'km':'en';save();render();">${state.lang==='en'?'ខ្មែរ':'EN'}</button>
+            <button class="pill-btn" onclick="state.light=!state.light;save();render();">${state.light?'🌙 Dark':'☀️ Light'}</button>
+            <button class="pill-btn" onclick="resetDemo()">↺ ${t.reset}</button>
+          </div>
+        </div>
+        <div class="mode-switch">
+          <button class="${state.mode==='store'?'active':''}" onclick="state.mode='store';save();render();">${t.storeMode}</button>
+          <button class="${state.mode==='stock'?'active':''}" onclick="state.mode='stock';save();render();">${t.stockMode}</button>
+        </div>
+      `;
+
+      if (state.mode === 'store') {
+        if (state.storeTab === 'catalog') {
+          const cats = ['All', 'Pharmacy', 'Grocery', 'Electronics'];
+          const list = state.products.filter(p =>
+            (state.cat === 'All' || p.cat === state.cat) &&
+            (!state.search || (p.name + p.nameKm + p.sku).toLowerCase().includes(state.search.toLowerCase()))
+          );
+          html += `
+            <div class="hero">
+              <h2>${t.heroTitle}</h2>
+              <p>${t.heroSub}</p>
+            </div>
+            <div style="margin-bottom:10px;"><input placeholder="Search product, SKU, ស្វែងរក..." value="${state.search}" oninput="state.search=this.value;render();" /></div>
+            <div class="chips">${cats.map(c => `<button class="chip ${state.cat===c?'active':''}" onclick="state.cat='${c}';render();">${c==='All'?t.all:c}</button>`).join('')}</div>
+            <div class="grid">
+              ${list.map(p => {
+                const stBadge = p.stock === 0 ? `<span class="badge b-bad">${t.oos}</span>` : p.stock <= p.reorder ? `<span class="badge b-warn">${t.low} (${p.stock})</span>` : `<span class="badge b-ok">${t.inStock} (${p.stock} ${p.unit})</span>`;
+                const expBadge = p.expiryDays !== null && p.expiryDays <= 30 ? `<span class="badge b-warn">${t.expSoon} (${p.expiryDays}d)</span>` : '';
+                return `
+                  <div class="card">
+                    <div class="row"><small style="color:var(--muted)">${p.cat} · ${p.sku}</small>${stBadge}</div>
+                    <div><strong>${state.lang==='km'?p.nameKm:p.name}</strong><div style="font-size:12px;color:var(--muted)">${state.lang==='km'?p.name:p.nameKm}</div></div>
+                    <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                      ${Object.entries(p.attrs).map(([k,v]) => `<span class="badge b-info">${k}: ${v}</span>`).join('')}
+                      ${expBadge}
+                    </div>
+                    <div class="row" style="margin-top:auto;padding-top:6px;">
+                      <div><div class="price">$${p.price.toFixed(2)}</div><div class="khr">${fmtKhr(p.price)}</div></div>
+                      <button class="btn" ${p.stock===0?'disabled':''} onclick="addToCart(${p.id})">${t.add}</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        } else if (state.storeTab === 'cart') {
+          const subtotal = state.cart.reduce((s, c) => {
+            const p = state.products.find(x => x.id === c.id);
+            return s + (p ? p.price * c.qty : 0);
+          }, 0);
+          html += `<div class="card"><h3 style="margin:0 0 8px;">🛒 ${t.cart} (${cartCount})</h3>`;
+          if (!state.cart.length) {
+            html += `<p style="color:var(--muted)">Cart is empty. Add items from the storefront to test atomic stock deduction.</p><button class="btn" onclick="state.storeTab='catalog';render();">Browse Catalog</button>`;
+          } else {
+            html += state.cart.map(c => {
+              const p = state.products.find(x => x.id === c.id);
+              return `<div class="ledger-row"><div><strong>${p.name}</strong><div class="khr">$${p.price.toFixed(2)} × ${c.qty}</div></div><strong>$${(p.price*c.qty).toFixed(2)}</strong></div>`;
+            }).join('');
+            html += `
+              <div style="margin-top:10px;display:grid;gap:8px;">
+                <input id="custName" placeholder="Customer name (optional)" />
+                <select id="payMethod"><option value="KHQR">ABA KHQR</option><option value="Cash">Cash on Pickup</option></select>
+                <div class="row"><strong>Total</strong><div style="text-align:right;"><div class="price">$${subtotal.toFixed(2)}</div><div class="khr">${fmtKhr(subtotal)}</div></div></div>
+                <button class="btn" onclick="placeOrder()">${t.placeOrder}</button>
+              </div>
+            `;
+          }
+          html += `</div>`;
+        } else {
+          html += `<div class="card"><h3 style="margin:0 0 8px;">🧾 ${t.orders}</h3>`;
+          if (!state.orders.length) html += `<p style="color:var(--muted)">No orders yet. Checkout from Cart to see live stock updates and order reversal.</p>`;
+          else html += state.orders.map(o => `
+            <div class="ledger-row">
+              <div>
+                <strong>${o.orderNo}</strong> · <span class="badge ${o.status==='Cancelled'?'b-bad':'b-ok'}">${o.status}</span>
+                <div class="khr">${o.customer} · ${o.method} · ${o.items.map(i=>i.qty+'× '+i.sku).join(', ')}</div>
+              </div>
+              <div style="text-align:right;">
+                <strong>$${o.total.toFixed(2)}</strong>
+                ${o.status!=='Cancelled'?`<div><button class="btn-ghost" style="margin-top:4px;" onclick="cancelOrder(${o.id})">${t.cancelRestore}</button></div>`:''}
+              </div>
+            </div>
+          `).join('');
+          html += `</div>`;
+        }
+        html += `
+          <div class="bottom-nav">
+            <button class="${state.storeTab==='catalog'?'active':''}" onclick="state.storeTab='catalog';render();">🛍 Store</button>
+            <button class="${state.storeTab==='cart'?'active':''}" onclick="state.storeTab='cart';render();">🛒 ${t.cart} (${cartCount})</button>
+            <button class="${state.storeTab==='orders'?'active':''}" onclick="state.storeTab='orders';render();">🧾 ${t.orders} (${state.orders.length})</button>
+          </div>
+        `;
+      } else {
+        html += `
+          <div class="kpis">
+            <div class="kpi"><div class="lbl">Units in Stock</div><div class="val">${totalUnits}</div></div>
+            <div class="kpi"><div class="lbl">Retail Value</div><div class="val">$${retailVal.toFixed(2)}</div></div>
+            <div class="kpi"><div class="lbl">Total Sales</div><div class="val">$${salesRev.toFixed(2)}</div></div>
+            <div class="kpi"><div class="lbl">Active Alerts</div><div class="val" style="color:var(--warn)">${alertsCount}</div></div>
+          </div>
+          <div class="tabs">
+            <button class="pill-btn ${state.stockTab==='overview'?'active':''}" onclick="state.stockTab='overview';render();">${t.overview}</button>
+            <button class="pill-btn ${state.stockTab==='inventory'?'active':''}" onclick="state.stockTab='inventory';render();">${t.inventory}</button>
+            <button class="pill-btn ${state.stockTab==='ledger'?'active':''}" onclick="state.stockTab='ledger';render();">${t.ledger}</button>
+            <button class="pill-btn ${state.stockTab==='bot2'?'active':''}" onclick="state.stockTab='bot2';render();">${t.bot2}</button>
+          </div>
+        `;
+        if (state.stockTab === 'overview' || state.stockTab === 'inventory') {
+          html += state.products.map(p => `
+            <div class="card" style="margin-bottom:10px;">
+              <div class="row">
+                <div><strong>${p.name}</strong><div class="khr">${p.sku} · Cost $${p.cost.toFixed(2)} → Retail $${p.price.toFixed(2)}</div></div>
+                <div><strong>${p.stock} ${p.unit}</strong></div>
+              </div>
+              <div class="row">
+                <div>${p.stock<=p.reorder?'<span class="badge b-warn">Below reorder ('+p.reorder+')</span>':'<span class="badge b-ok">Healthy</span>'}</div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn-ghost" onclick="adjustStock(${p.id}, -1)">${t.stockOut}</button>
+                  <button class="btn" onclick="adjustStock(${p.id}, 5)">${t.stockIn}</button>
+                </div>
+              </div>
+            </div>
+          `).join('');
+        } else if (state.stockTab === 'ledger') {
+          html += `<div class="card"><h3 style="margin:0 0 8px;">📒 Immutable Stock Movement Ledger</h3>` +
+            state.movements.map(m => `
+              <div class="ledger-row">
+                <div><strong>${m.sku}</strong> · ${m.name}<div class="khr">${m.type} · ${m.note}</div></div>
+                <div style="text-align:right;"><strong style="color:${m.delta>=0?'var(--ok)':'var(--warn)'}">${m.delta>=0?'+':''}${m.delta}</strong><div class="khr">${m.before} → ${m.after}</div></div>
+              </div>
+            `).join('') + `</div>`;
+        } else {
+          html += `
+            <div class="card">
+              <h3 style="margin:0 0 6px;">🤖 Dual-Bot Storefront Publisher (Bot 2)</h3>
+              <p style="color:var(--muted);margin:0 0 10px;">Connect any <code>@BotFather</code> bot token in production to publish a buyer-locked Telegram storefront linked via <code>/start store_&lt;slug&gt;</code>.</p>
+              <div style="padding:10px;border-radius:10px;background:var(--surface-2);margin-bottom:10px;">
+                <div><strong>Status:</strong> <span class="badge b-ok">Connected</span></div>
+                <div class="khr" style="margin-top:4px;">Bot Username: <strong>@${state.bot2.username}</strong></div>
+                <div class="khr">Deep Link: <code>https://t.me/${state.bot2.username}?start=store_${state.bot2.slug}</code></div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <input id="botUserInput" placeholder="Simulate BotFather username (e.g. phnompenh_pharmacy_bot)" />
+                <button class="btn" onclick="connectBot2()" style="white-space:nowrap;">Publish Bot 2</button>
+              </div>
+            </div>
+          `;
+        }
+      }
+      document.getElementById('app').innerHTML = html;
+    }
+    render();
+  </script>
+</body>
+</html>
